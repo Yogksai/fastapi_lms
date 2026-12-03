@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: lms-config
+data:
+  APP_DEBUG: "false"
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  DB_NAME: lms
+  DB_USER: lms
+  REDIS_URL: redis://redis:6379/0
+  REDIS_TIMEOUT: "2"
+  JWT_ALGORITHM: HS256
+  JWT_ISSUER: lms-api
+  JWT_AUDIENCE: lms-client
+  ACCESS_TOKEN_EXPIRE_SECONDS: "900"
+  REFRESH_TOKEN_EXPIRE_SECONDS: "2592000"
+  CORS_ALLOW_ORIGINS: "[]"
+  CORS_ALLOW_CREDENTIALS: "false"
+  QUIZ_TIMEZONE: Asia/Almaty
+  QUIZ_DAILY_ATTEMPTS: "5"
+  QUIZ_CACHE_SECONDS: "60"
+  QUIZ_STARTS_PER_MINUTE: "20"
+  RABBITMQ_HOST: rabbitmq
+  RABBITMQ_PORT: "5672"
+  RABBITMQ_USER: lms
+  RABBITMQ_VHOST: "/"
+  RABBITMQ_TLS: "false"
+  RABBITMQ_QUEUE: lms.learning.events
+  RABBITMQ_RETRIES: "5"
+  RABBITMQ_TIMEOUT: "5"

@@ -1,8 +1,6 @@
 name: lms
 
 x-backend: &backend
-  build: .
-  image: lms-backend:local
   environment: &backend-environment
     APP_DEBUG: "false"
     DB_HOST: postgres
@@ -52,7 +50,10 @@ services:
 
   event-publisher:
     <<: *backend
-    command: ["python", "-m", "src.learning_events.worker", "publisher"]
+    build:
+      context: .
+      target: event-publisher
+    image: lms-event-publisher:local
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -64,7 +65,10 @@ services:
 
   notification-worker:
     <<: *backend
-    command: ["python", "-m", "src.learning_events.worker", "consumer"]
+    build:
+      context: .
+      target: notification-worker
+    image: lms-notification-worker:local
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -76,6 +80,7 @@ services:
 
   frontend:
     build: ./frontend
+    image: lms-frontend:local
     ports:
       - "127.0.0.1:${FRONTEND_PORT:-3000}:8080"
     depends_on:
@@ -114,7 +119,10 @@ services:
 
   migrate:
     <<: *backend
-    command: ["alembic", "upgrade", "head"]
+    build:
+      context: .
+      target: migrations
+    image: lms-migrations:local
     depends_on:
       postgres:
         condition: service_healthy
@@ -124,6 +132,10 @@ services:
 
   api:
     <<: *backend
+    build:
+      context: .
+      target: api
+    image: lms-api:local
     ports:
       - "127.0.0.1:${APP_PORT:-8000}:8000"
     depends_on:

@@ -38,7 +38,10 @@ docker --context desktop-linux compose ps --all
 ```
 
 Compose starts PostgreSQL, Redis and RabbitMQ, applies migrations in a separate one-shot
-service, then starts the API and event publisher/notification worker. Development ports bind only to localhost.
+service, then starts the API and event publisher/notification worker. Each application
+role has its own Docker build target and image, matching the intended Kubernetes pod
+boundaries. Development ports bind only to localhost. See
+[`docs/kubernetes.md`](docs/kubernetes.md) for the image list and cluster layout.
 
 - API documentation: http://127.0.0.1:8000/docs
 - Frontend: http://127.0.0.1:3000

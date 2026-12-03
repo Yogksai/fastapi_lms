@@ -7,11 +7,35 @@ WORKDIR /app
 COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-dev --no-install-project
 
-FROM python:3.14-slim AS runtime
+FROM python:3.14-slim AS runtime-base
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PATH="/app/.venv/bin:$PATH"
 RUN groupadd --gid 10001 app && useradd --uid 10001 --gid app --no-create-home app
 WORKDIR /app
 COPY --from=builder /app/.venv /app/.venv
+
+# Long-running workers are separate build targets so Kubernetes can deploy and
+# scale them independently from the HTTP API.
+FROM runtime-base AS event-publisher
+COPY src ./src
+USER app
+CMD ["python", "-m", "src.learning_events.worker", "publisher"]
+
+FROM runtime-base AS notification-worker
+COPY src ./src
+USER app
+CMD ["python", "-m", "src.learning_events.worker", "consumer"]
+
+# Run this target as a Kubernetes Job before rolling out application pods.
+FROM runtime-base AS migrations
+COPY src ./src
+COPY migrations ./migrations
+COPY alembic.ini ./
+USER app
+CMD ["alembic", "upgrade", "head"]
+
+# Keep the API as the final target so `docker build .` remains backwards
+# compatible and still produces the web application image.
+FROM runtime-base AS api
 COPY src ./src
 COPY bin ./bin
 COPY migrations ./migrations
