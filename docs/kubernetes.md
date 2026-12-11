@@ -76,7 +76,28 @@ run the migration Job and wait for success, then roll out the API and workers, a
 finally the frontend. Keep migrations backward-compatible during rolling updates so
 old and new API pods can briefly share the same database schema.
 
-The repository's existing `deployment.yaml` is intentionally not changed here. It is
-a generic draft and can be replaced later by Kubernetes manifests, Helm, or Kustomize
-once image registry names, namespace, storage class, and secret-management approach
-are known.
+## Helm chart
+
+`deploy/helm/lms` deploys all of the above: ConfigMap and Secret, the API with its
+Service and Ingress, the frontend, both workers, and PostgreSQL, Redis and RabbitMQ
+(`infra.enabled`). Migrations run as a Helm hook: after the first install, and before
+every upgrade, so new API pods start against the migrated schema.
+
+Local cluster with k3d:
+
+```sh
+k3d cluster create lms-bench --agents 2 -p "8090:80@loadbalancer"
+TAG=$(git rev-parse --short HEAD)
+for t in api event-publisher notification-worker migrations; do
+  docker build --target $t -t lms-$t:$TAG .
+done
+docker build -t lms-frontend:$TAG ./frontend
+k3d image import -c lms-bench lms-api:$TAG lms-event-publisher:$TAG \
+  lms-notification-worker:$TAG lms-migrations:$TAG lms-frontend:$TAG
+helm upgrade --install lms deploy/helm/lms -n lms --create-namespace \
+  --set image.tag=$TAG --wait
+```
+
+The Ingress sends `/v1` and `/health` to the API and everything else to the frontend,
+so the application is at http://localhost:8090. Replace `secret` values before using
+the chart anywhere but a local cluster.

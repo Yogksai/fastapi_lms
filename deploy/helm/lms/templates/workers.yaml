@@ -1,0 +1,28 @@
+{{- if .Values.workers.enabled }}
+{{- range $name := list "event-publisher" "notification-worker" }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: {{ $name }}
+  template:
+    metadata:
+      labels:
+        app: {{ $name }}
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/config.yaml") $ | sha256sum }}
+    spec:
+      containers:
+      - name: lms-{{ $name }}
+        image: {{ include "lms.image" (dict "root" $ "name" (print "lms-" $name)) }}
+        imagePullPolicy: {{ $.Values.image.pullPolicy }}
+        {{- include "lms.env" $ | nindent 8 }}
+        resources:
+          {{- toYaml $.Values.workers.resources | nindent 10 }}
+{{- end }}
+{{- end }}

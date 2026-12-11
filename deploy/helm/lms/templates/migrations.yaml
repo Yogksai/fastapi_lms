@@ -1,0 +1,22 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: lms-migrations
+  annotations:
+    helm.sh/hook: post-install,pre-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 3
+  template:
+    metadata:
+      labels:
+        app: lms-migrations
+    spec:
+      restartPolicy: OnFailure
+      containers:
+      - name: lms-migrations
+        image: {{ include "lms.image" (dict "root" . "name" "lms-migrations") }}
+        imagePullPolicy: {{ .Values.image.pullPolicy }}
+        {{- include "lms.env" . | nindent 8 }}
+        resources:
+          {{- toYaml .Values.migrations.resources | nindent 10 }}

@@ -1,0 +1,140 @@
+image:
+  prefix: ""
+  tag: local
+  pullPolicy: IfNotPresent
+
+config:
+  APP_DEBUG: "false"
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  DB_NAME: lms
+  DB_USER: lms
+  REDIS_URL: redis://redis:6379/0
+  REDIS_TIMEOUT: "2"
+  JWT_ALGORITHM: HS256
+  JWT_ISSUER: lms-api
+  JWT_AUDIENCE: lms-client
+  ACCESS_TOKEN_EXPIRE_SECONDS: "900"
+  REFRESH_TOKEN_EXPIRE_SECONDS: "2592000"
+  CORS_ALLOW_ORIGINS: "[]"
+  CORS_ALLOW_CREDENTIALS: "false"
+  QUIZ_TIMEZONE: Asia/Almaty
+  QUIZ_DAILY_ATTEMPTS: "5"
+  QUIZ_CACHE_SECONDS: "60"
+  QUIZ_STARTS_PER_MINUTE: "20"
+  RABBITMQ_HOST: rabbitmq
+  RABBITMQ_PORT: "5672"
+  RABBITMQ_USER: lms
+  RABBITMQ_VHOST: "/"
+  RABBITMQ_TLS: "false"
+  RABBITMQ_QUEUE: lms.learning.events
+  RABBITMQ_RETRIES: "5"
+  RABBITMQ_TIMEOUT: "5"
+
+secret:
+  DB_PASSWORD: lms-local
+  SECRET_KEY: replace-this-development-key-before-deploying
+  RABBITMQ_PASSWORD: lms-local
+
+api:
+  replicas: 5
+  strategy: {}
+  terminationGracePeriodSeconds: 30
+  preStopSleepSeconds: 0
+  startupProbe:
+    httpGet:
+      path: /health/live
+      port: http
+    periodSeconds: 5
+    failureThreshold: 30
+  readinessProbe:
+    httpGet:
+      path: /health/ready
+      port: http
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+  livenessProbe:
+    httpGet:
+      path: /health/live
+      port: http
+    periodSeconds: 15
+    timeoutSeconds: 3
+    failureThreshold: 3
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+frontend:
+  enabled: true
+  replicas: 5
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+workers:
+  enabled: true
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 300m
+      memory: 256Mi
+
+migrations:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 300m
+      memory: 256Mi
+
+ingress:
+  enabled: true
+  className: traefik
+  host: ""
+
+infra:
+  enabled: true
+
+postgres:
+  image: postgres:17-alpine
+  storage: 5Gi
+  resources:
+    requests:
+      cpu: 250m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+
+redis:
+  image: redis:7-alpine
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+
+rabbitmq:
+  image: rabbitmq:4-management-alpine
+  storage: 2Gi
+  resources:
+    requests:
+      cpu: 200m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi

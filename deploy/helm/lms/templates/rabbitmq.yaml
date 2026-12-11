@@ -1,3 +1,4 @@
+{{- if .Values.infra.enabled }}
 apiVersion: v1
 kind: Service
 metadata:
@@ -31,7 +32,7 @@ spec:
     spec:
       containers:
       - name: rabbitmq
-        image: rabbitmq:4-management-alpine
+        image: {{ .Values.rabbitmq.image }}
         ports:
         - name: amqp
           containerPort: 5672
@@ -80,12 +81,7 @@ spec:
           timeoutSeconds: 5
           failureThreshold: 3
         resources:
-          requests:
-            cpu: 200m
-            memory: 256Mi
-          limits:
-            cpu: "1"
-            memory: 1Gi
+          {{- toYaml .Values.rabbitmq.resources | nindent 10 }}
         volumeMounts:
         - name: rabbitmq-data
           mountPath: /var/lib/rabbitmq
@@ -97,4 +93,5 @@ spec:
       - ReadWriteOnce
       resources:
         requests:
-          storage: 2Gi
+          storage: {{ .Values.rabbitmq.storage }}
+{{- end }}
