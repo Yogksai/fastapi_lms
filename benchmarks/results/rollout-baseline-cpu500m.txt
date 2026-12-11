@@ -1,0 +1,9 @@
+# baseline, commit f487e05, 2026-12-11 19:30
+# GET /v1/courses at 150 req/s for 90 s, rollout restart of 5 api replicas at 20 s
+run   rollout_s  failed   p95_ms
+1          12.7     244     78.1
+2          18.5     216    975.6
+3          12.8     206     30.6
+4          12.1     225     13.5
+5          12.5     226     22.4
+med        12.7     225     30.6

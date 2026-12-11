@@ -1,0 +1,9 @@
+# tuned, commit 7010e46, 2026-12-11 20:13
+# GET /v1/courses at 150 req/s for 90 s, rollout restart of 5 api replicas at 20 s
+run   rollout_s  failed   p95_ms
+1          32.0      73   2089.2
+2          38.4       0   1068.5
+3           6.8       0      3.9
+4           9.1       0      4.8
+5           8.8       0      4.2
+med         9.1       0      4.8

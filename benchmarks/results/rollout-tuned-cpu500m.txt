@@ -1,0 +1,9 @@
+# tuned, commit 743c3df, 2026-12-11 19:40
+# GET /v1/courses at 150 req/s for 90 s, rollout restart of 5 api replicas at 20 s
+run   rollout_s  failed   p95_ms
+1          17.4       0     62.5
+2          11.4       0    111.6
+3          86.5    5703  10005.5
+4          44.1     405   5430.8
+5          33.2       1   1690.1
+med        33.2       1   1690.1
