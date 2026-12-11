@@ -38,15 +38,19 @@ secret:
 
 api:
   replicas: 5
-  strategy: {}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 2
+      maxUnavailable: 0
   terminationGracePeriodSeconds: 30
-  preStopSleepSeconds: 0
+  preStopSleepSeconds: 10
   startupProbe:
     httpGet:
       path: /health/live
       port: http
-    periodSeconds: 5
-    failureThreshold: 30
+    periodSeconds: 1
+    failureThreshold: 60
   readinessProbe:
     httpGet:
       path: /health/ready
